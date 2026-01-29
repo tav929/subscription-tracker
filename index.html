@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --bg: #0a0a0f;
+            --surface: #16161f;
+            --surface-hover: #1e1e2a;
+            --border: #2a2a3a;
+            --text: #e8e8f0;
+            --text-dim: #a0a0b0;
+            --accent: #00ff88;
+            --accent-dim: #00cc6a;
+            --warning: #ffaa00;
+            --danger: #ff3366;
+            --success: #00ff88;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Darker Grotesque', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            margin-bottom: 3rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header-left {
+            flex: 1;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        
+        .action-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), #00ffdd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        
+        .add-section {
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 3rem;
+        }
+        
+        .add-section.active {
+            border-color: var(--accent);
+            border-style: solid;
+        }
+        
+        .add-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .add-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .toggle-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .toggle-btn:hover {
+            background: var(--accent-dim);
+            transform: scale(1.05);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        input, select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 1.125rem;
+            transition: all 0.2s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+        }
+        
+        input[type="date"] {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .submit-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        .subscriptions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+        
+        .sub-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sub-card.clickable {
+            cursor: pointer;
+        }
+        
+        .sub-card.clickable:hover .sub-name {
+            color: var(--accent);
+        }
+        
+        .sub-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), #00ffdd);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        
+        .sub-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .sub-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.15);
+        }
+        
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .sub-title {
+            flex: 1;
+        }
+        
+        .sub-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .sub-plan {
+            font-size: 1rem;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .sub-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .icon-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .icon-btn.delete:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: rgba(255, 51, 102, 0.1);
+        }
+        
+        .balance-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .balance-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.75rem;
+        }
+        
+        .balance-current {
+            font-size: 2rem;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .balance-total {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: var(--bg);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #00ffdd);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-fill.warning {
+            background: linear-gradient(90deg, var(--warning), #ffcc00);
+        }
+        
+        .progress-fill.danger {
+            background: linear-gradient(90deg, var(--danger), #ff6688);
+        }
+        
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .meta-item {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .meta-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            margin-bottom: 0.25rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .meta-value {
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .status-badge.healthy {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+        }
+        
+        .status-badge.warning {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warning);
+        }
+        
+        .status-badge.danger {
+            background: rgba(255, 51, 102, 0.2);
+            color: var(--danger);
+        }
+        
+        .quick-update {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .update-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .update-input input {
+            flex: 1;
+            padding: 0.625rem;
+            font-size: 1rem;
+        }
+        
+        .update-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .update-btn:hover {
+            background: var(--accent-dim);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-dim);
+        }
+        
+        .empty-state h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .credit-type-group {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        .credit-type-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .remove-credit-type {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--danger);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .remove-credit-type:hover {
+            border-color: var(--danger);
+            background: rgba(255, 51, 102, 0.1);
+        }
+        
+        .credit-type-section {
+            margin-bottom: 2rem;
+        }
+        
+        .credit-type-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 3rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .subscriptions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>SUBSCRIPTION TRACKER</h1>
+                    <p class="subtitle">Maximize usage. Minimize waste.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" onclick="exportData()">
+                        <span>⤓</span> Export Data
+                    </button>
+                    <button class="action-btn" onclick="document.getElementById('fileInput').click()">
+                        <span>⤒</span> Import Data
+                    </button>
+                    <input type="file" id="fileInput" accept=".json" onchange="importData(event)">
+                </div>
+            </div>
+        </header>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-label">Monthly Cost</div>
+                <div class="stat-value" id="totalCost">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Subscriptions</div>
+                <div class="stat-value" id="totalSubs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Renewing Soon</div>
+                <div class="stat-value" id="renewingSoon">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Underutilized</div>
+                <div class="stat-value" id="underutilized">0</div>
+            </div>
+        </div>
+        
+        <div class="add-section" id="addSection">
+            <div class="add-header">
+                <h2>Add Subscription</h2>
+                <button class="toggle-btn" id="toggleForm">+ Add New</button>
+            </div>
+            
+            <form id="addForm" class="hidden">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="serviceName">Service Name</label>
+                        <input type="text" id="serviceName" required placeholder="e.g., Claude, Suno">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="serviceUrl">Service URL (optional)</label>
+                        <input type="url" id="serviceUrl" placeholder="https://...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="planType">Plan Type</label>
+                        <select id="planType" required>
+                            <option value="">Select plan...</option>
+                            <option value="Free">Free</option>
+                            <option value="Pro">Pro</option>
+                            <option value="Enterprise">Enterprise</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cost">Monthly Cost ($)</label>
+                        <input type="number" id="cost" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="renewalFreq">Billing Frequency</label>
+                        <select id="renewalFreq" required>
+                            <option value="monthly">Monthly</option>
+                            <option value="annual">Annual</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="creditRenewalFreq">Credit Renewal</label>
+                        <select id="creditRenewalFreq" required>
+                            <option value="same">Same as Billing</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="annual">Annual</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="renewalDate">Next Billing Date</label>
+                        <input type="date" id="renewalDate" required>
+                    </div>
+                    
+                    <div class="form-group hidden" id="creditRenewalDateGroup">
+                        <label for="creditRenewalDate">Next Credit Renewal</label>
+                        <input type="date" id="creditRenewalDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hasMultipleTypes">
+                            <input type="checkbox" id="hasMultipleTypes" style="width: auto; margin-right: 0.5rem;">
+                            Multiple Credit Types
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="singleCreditForm">
+                    <h3 style="margin: 1.5rem 0 1rem; font-size: 1.25rem; color: var(--text-dim);">Credits/Tokens</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="totalCredits">Monthly Allocation</label>
+                            <input type="number" id="totalCredits" required min="0" placeholder="e.g., 1000">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="currentBalance">Current Balance</label>
+                            <input type="number" id="currentBalance" required min="0" placeholder="e.g., 750">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="unit">Unit Type</label>
+                            <input type="text" id="unit" placeholder="e.g., credits, tokens, GB" value="credits">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hasRollover">
+                                <input type="checkbox" id="hasRollover" style="width: auto; margin-right: 0.5rem;">
+                                Credits Roll Over
+                            </label>
+                        </div>
+                    </div>
+                    <div id="rolloverSection" class="hidden" style="margin-top: 1rem;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="rolloverBalance">Rollover Balance</label>
+                                <input type="number" id="rolloverBalance" min="0" placeholder="e.g., 200">
+                            </div>
+                            <div class="form-group">
+                                <label for="rolloverLimit">Rollover Limit (optional)</label>
+                                <input type="number" id="rolloverLimit" min="0" placeholder="Max credits that can roll over">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="multiCreditForm" class="hidden">
+                    <h3 style="margin: 1.5rem 0 1rem; font-size: 1.25rem; color: var(--text-dim);">Credit Types</h3>
+                    <div id="creditTypesContainer"></div>
+                    <button type="button" class="toggle-btn" onclick="addCreditType()" style="margin-top: 1rem; width: auto;">+ Add Credit Type</button>
+                </div>
+                
+                <button type="submit" class="submit-btn" style="margin-top: 1.5rem;">Add Subscription</button>
+            </form>
+        </div>
+        
+        <div id="subscriptionsContainer">
+            <div class="empty-state">
+                <h3>No subscriptions yet</h3>
+                <p>Click "Add New" above to start tracking your AI tool subscriptions</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Data storage
+        let subscriptions = JSON.parse(localStorage.getItem('subscriptions')) || [];
+        let creditTypeCounter = 0;
+        let editingId = null;
+        
+        // DOM elements
+        const addForm = document.getElementById('addForm');
+        const toggleFormBtn = document.getElementById('toggleForm');
+        const addSection = document.getElementById('addSection');
+        const subscriptionsContainer = document.getElementById('subscriptionsContainer');
+        const hasMultipleTypesCheckbox = document.getElementById('hasMultipleTypes');
+        const singleCreditForm = document.getElementById('singleCreditForm');
+        const multiCreditForm = document.getElementById('multiCreditForm');
+        const hasRolloverCheckbox = document.getElementById('hasRollover');
+        const rolloverSection = document.getElementById('rolloverSection');
+        const creditRenewalFreq = document.getElementById('creditRenewalFreq');
+        const creditRenewalDateGroup = document.getElementById('creditRenewalDateGroup');
+        const creditRenewalDate = document.getElementById('creditRenewalDate');
+        
+        // Toggle rollover section
+        hasRolloverCheckbox.addEventListener('change', (e) => {
+            rolloverSection.classList.toggle('hidden', !e.target.checked);
+        });
+        
+        // Toggle credit renewal date field
+        creditRenewalFreq.addEventListener('change', (e) => {
+            const needsSeparateDate = e.target.value !== 'same';
+            creditRenewalDateGroup.classList.toggle('hidden', !needsSeparateDate);
+            if (needsSeparateDate) {
+                creditRenewalDate.setAttribute('required', 'required');
+            } else {
+                creditRenewalDate.removeAttribute('required');
+            }
+        });
+        
+        // Toggle between single and multiple credit types
+        hasMultipleTypesCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                singleCreditForm.classList.add('hidden');
+                multiCreditForm.classList.remove('hidden');
+                document.getElementById('totalCredits').removeAttribute('required');
+                document.getElementById('currentBalance').removeAttribute('required');
+                // Add initial credit type
+                if (document.getElementById('creditTypesContainer').children.length === 0) {
+                    addCreditType();
+                }
+            } else {
+                singleCreditForm.classList.remove('hidden');
+                multiCreditForm.classList.add('hidden');
+                document.getElementById('totalCredits').setAttribute('required', 'required');
+                document.getElementById('currentBalance').setAttribute('required', 'required');
+            }
+        });
+        
+        // Add credit type input group
+        function addCreditType() {
+            const id = creditTypeCounter++;
+            const container = document.getElementById('creditTypesContainer');
+            const div = document.createElement('div');
+            div.className = 'credit-type-group';
+            div.id = `credit-type-${id}`;
+            div.innerHTML = `
+                <div class="credit-type-header">
+                    <h4 style="font-size: 1rem; color: var(--text);">Credit Type ${id + 1}</h4>
+                    <button type="button" class="remove-credit-type" onclick="removeCreditType(${id})">✕</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Type Name</label>
+                        <input type="text" name="creditTypeName-${id}" placeholder="e.g., Fast Image Credits" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" name="creditTypeUnit-${id}" placeholder="e.g., credits" value="credits">
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Allocation</label>
+                        <input type="number" name="creditTypeTotal-${id}" min="0" placeholder="1000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Balance</label>
+                        <input type="number" name="creditTypeCurrent-${id}" min="0" placeholder="750" required>
+                    </div>
+                </div>
+                <div style="margin-top: 0.75rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="creditTypeRollover-${id}" style="width: auto;">
+                        <span style="font-size: 0.875rem;">Credits Roll Over</span>
+                    </label>
+                </div>
+                <div class="hidden" id="rollover-section-${id}" style="margin-top: 0.75rem;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Rollover Balance</label>
+                            <input type="number" name="creditTypeRolloverBalance-${id}" min="0" placeholder="200">
+                        </div>
+                        <div class="form-group">
+                            <label>Rollover Limit</label>
+                            <input type="number" name="creditTypeRolloverLimit-${id}" min="0" placeholder="Max rollover">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            
+            // Add event listener for rollover checkbox
+            const checkbox = div.querySelector(`input[name="creditTypeRollover-${id}"]`);
+            const rolloverSection = div.querySelector(`#rollover-section-${id}`);
+            checkbox.addEventListener('change', (e) => {
+                rolloverSection.classList.toggle('hidden', !e.target.checked);
+            });
+        }
+        
+        // Remove credit type
+        function removeCreditType(id) {
+            const element = document.getElementById(`credit-type-${id}`);
+            if (element) {
+                element.remove();
+            }
+        }
+        
+        // Toggle form visibility
+        toggleFormBtn.addEventListener('click', () => {
+            const isHidden = addForm.classList.contains('hidden');
+            addForm.classList.toggle('hidden');
+            addSection.classList.toggle('active');
+            toggleFormBtn.textContent = isHidden ? '− Cancel' : '+ Add New';
+            
+            if (isHidden) {
+                // Reset form when opening
+                addForm.reset();
+                singleCreditForm.classList.remove('hidden');
+                multiCreditForm.classList.add('hidden');
+                rolloverSection.classList.add('hidden');
+                creditRenewalDateGroup.classList.add('hidden');
+                hasMultipleTypesCheckbox.checked = false;
+                hasRolloverCheckbox.checked = false;
+                document.getElementById('creditRenewalFreq').value = 'same';
+                document.getElementById('creditTypesContainer').innerHTML = '';
+                creditTypeCounter = 0;
+                editingId = null; // Clear edit mode
+            }
+        });
+        
+        // Add/Edit subscription
+        addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const hasMultiple = hasMultipleTypesCheckbox.checked;
+            const creditRenewalFreqValue = document.getElementById('creditRenewalFreq').value;
+            
+            let subscription = {
+                id: editingId || Date.now(),
+                name: document.getElementById('serviceName').value,
+                url: document.getElementById('serviceUrl').value,
+                plan: document.getElementById('planType').value,
+                cost: parseFloat(document.getElementById('cost').value) || 0,
+                renewalFreq: document.getElementById('renewalFreq').value,
+                renewalDate: document.getElementById('renewalDate').value,
+                creditRenewalFreq: creditRenewalFreqValue,
+                creditRenewalDate: creditRenewalFreqValue !== 'same' ? document.getElementById('creditRenewalDate').value : null,
+                hasMultipleCreditTypes: hasMultiple
+            };
+            
+            if (hasMultiple) {
+                // Collect all credit types
+                const creditTypes = [];
+                const container = document.getElementById('creditTypesContainer');
+                const groups = container.querySelectorAll('.credit-type-group');
+                
+                groups.forEach((group, index) => {
+                    const inputs = group.querySelectorAll('input');
+                    const name = inputs[0].value;
+                    const unit = inputs[1].value;
+                    const total = parseInt(inputs[2].value);
+                    const current = parseInt(inputs[3].value);
+                    const hasRollover = inputs[4].checked;
+                    const rolloverBalance = hasRollover ? parseInt(inputs[5].value) || 0 : 0;
+                    const rolloverLimit = hasRollover ? parseInt(inputs[6].value) || null : null;
+                    
+                    creditTypes.push({
+                        name,
+                        unit,
+                        totalCredits: total,
+                        currentBalance: current,
+                        hasRollover,
+                        rolloverBalance,
+                        rolloverLimit
+                    });
+                });
+                
+                subscription.creditTypes = creditTypes;
+            } else {
+                // Single credit type
+                subscription.totalCredits = parseInt(document.getElementById('totalCredits').value);
+                subscription.currentBalance = parseInt(document.getElementById('currentBalance').value);
+                subscription.unit = document.getElementById('unit').value || 'credits';
+                subscription.hasRollover = hasRolloverCheckbox.checked;
+                subscription.rolloverBalance = hasRolloverCheckbox.checked ? parseInt(document.getElementById('rolloverBalance').value) || 0 : 0;
+                subscription.rolloverLimit = hasRolloverCheckbox.checked ? parseInt(document.getElementById('rolloverLimit').value) || null : null;
+            }
+            
+            if (editingId) {
+                // Update existing
+                const index = subscriptions.findIndex(s => s.id === editingId);
+                subscriptions[index] = subscription;
+                editingId = null;
+            } else {
+                // Add new
+                subscriptions.push(subscription);
+            }
+            
+            saveSubscriptions();
+            renderSubscriptions();
+            renderStats();
+            
+            addForm.reset();
+            addForm.classList.add('hidden');
+            addSection.classList.remove('active');
+            toggleFormBtn.textContent = '+ Add New';
+            singleCreditForm.classList.remove('hidden');
+            multiCreditForm.classList.add('hidden');
+            rolloverSection.classList.add('hidden');
+            creditRenewalDateGroup.classList.add('hidden');
+            hasMultipleTypesCheckbox.checked = false;
+            hasRolloverCheckbox.checked = false;
+            document.getElementById('creditRenewalFreq').value = 'same';
+            document.getElementById('creditTypesContainer').innerHTML = '';
+            creditTypeCounter = 0;
+            editingId = null;
+        });
+        
+        // Save to localStorage
+        function saveSubscriptions() {
+            localStorage.setItem('subscriptions', JSON.stringify(subscriptions));
+        }
+        
+        // Calculate days until renewal
+        function daysUntilRenewal(renewalDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Reset to start of day
+            const renewal = new Date(renewalDate);
+            renewal.setHours(0, 0, 0, 0); // Reset to start of day
+            const diffTime = renewal - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+        
+        // Get the relevant renewal date for credit calculations
+        function getCreditRenewalDate(sub) {
+            if (sub.creditRenewalFreq && sub.creditRenewalFreq !== 'same' && sub.creditRenewalDate) {
+                return sub.creditRenewalDate;
+            }
+            return sub.renewalDate;
+        }
+        
+        // Get status
+        function getStatus(sub) {
+            const creditRenewalDate = getCreditRenewalDate(sub);
+            const days = daysUntilRenewal(creditRenewalDate);
+            
+            if (sub.hasMultipleCreditTypes) {
+                // For multiple types, use worst status
+                let worstStatus = 'healthy';
+                sub.creditTypes.forEach(ct => {
+                    const usage = ((ct.totalCredits - ct.currentBalance) / ct.totalCredits) * 100;
+                    
+                    if (usage >= 90) worstStatus = 'danger';
+                    else if (worstStatus !== 'danger' && usage < 50 && days <= 7) worstStatus = 'warning';
+                });
+                return worstStatus;
+            } else {
+                const usage = ((sub.totalCredits - sub.currentBalance) / sub.totalCredits) * 100;
+                
+                if (usage >= 90) return 'danger';
+                if (usage < 50 && days <= 7) return 'warning';
+                return 'healthy';
+            }
+        }
+        
+        // Render statistics
+        function renderStats() {
+            const totalCost = subscriptions.reduce((sum, sub) => {
+                return sum + (sub.renewalFreq === 'annual' ? sub.cost / 12 : sub.cost);
+            }, 0);
+            
+            const renewingSoon = subscriptions.filter(sub => {
+                return daysUntilRenewal(sub.renewalDate) <= 30;
+            }).length;
+            
+            const underutilized = subscriptions.filter(sub => {
+                const creditRenewalDate = getCreditRenewalDate(sub);
+                const days = daysUntilRenewal(creditRenewalDate);
+                
+                if (sub.hasMultipleCreditTypes) {
+                    return sub.creditTypes.some(ct => {
+                        const usage = ((ct.totalCredits - ct.currentBalance) / ct.totalCredits) * 100;
+                        return usage < 50 && days <= 7;
+                    });
+                } else {
+                    const usage = ((sub.totalCredits - sub.currentBalance) / sub.totalCredits) * 100;
+                    return usage < 50 && days <= 7;
+                }
+            }).length;
+            
+            document.getElementById('totalCost').textContent = `$${totalCost.toFixed(2)}`;
+            document.getElementById('totalSubs').textContent = subscriptions.length;
+            document.getElementById('renewingSoon').textContent = renewingSoon;
+            document.getElementById('underutilized').textContent = underutilized;
+        }
+        
+        // Update balance
+        function updateBalance(id, creditTypeIndex, newBalance) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (sub) {
+                if (sub.hasMultipleCreditTypes) {
+                    sub.creditTypes[creditTypeIndex].currentBalance = parseInt(newBalance);
+                } else {
+                    sub.currentBalance = parseInt(newBalance);
+                }
+                saveSubscriptions();
+                renderSubscriptions();
+                renderStats();
+            }
+        }
+        
+        // Delete subscription
+        function deleteSubscription(id) {
+            if (confirm('Are you sure you want to delete this subscription?')) {
+                subscriptions = subscriptions.filter(s => s.id !== id);
+                saveSubscriptions();
+                renderSubscriptions();
+                renderStats();
+            }
+        }
+        
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(subscriptions, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `subscription-tracker-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    
+                    if (!Array.isArray(imported)) {
+                        alert('Invalid file format. Please select a valid export file.');
+                        return;
+                    }
+                    
+                    // Ask for confirmation
+                    const confirmMsg = `This will replace your current ${subscriptions.length} subscription(s) with ${imported.length} subscription(s) from the file. Continue?`;
+                    if (!confirm(confirmMsg)) {
+                        event.target.value = ''; // Reset file input
+                        return;
+                    }
+                    
+                    subscriptions = imported;
+                    saveSubscriptions();
+                    renderSubscriptions();
+                    renderStats();
+                    alert(`Successfully imported ${imported.length} subscription(s)!`);
+                } catch (error) {
+                    alert('Error reading file. Please make sure it\'s a valid JSON export.');
+                    console.error('Import error:', error);
+                }
+                
+                event.target.value = ''; // Reset file input
+            };
+            reader.readAsText(file);
+        }
+        
+        // Edit subscription
+        function editSubscription(id) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (!sub) return;
+            
+            editingId = id;
+            
+            // Scroll to form
+            addSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Show form
+            addForm.classList.remove('hidden');
+            addSection.classList.add('active');
+            toggleFormBtn.textContent = '− Cancel';
+            
+            // Populate basic fields
+            document.getElementById('serviceName').value = sub.name;
+            document.getElementById('serviceUrl').value = sub.url || '';
+            document.getElementById('planType').value = sub.plan;
+            document.getElementById('cost').value = sub.cost;
+            document.getElementById('renewalFreq').value = sub.renewalFreq;
+            document.getElementById('renewalDate').value = sub.renewalDate;
+            
+            // Credit renewal fields
+            const creditRenewalFreqValue = sub.creditRenewalFreq || 'same';
+            document.getElementById('creditRenewalFreq').value = creditRenewalFreqValue;
+            if (creditRenewalFreqValue !== 'same' && sub.creditRenewalDate) {
+                creditRenewalDateGroup.classList.remove('hidden');
+                document.getElementById('creditRenewalDate').value = sub.creditRenewalDate;
+                creditRenewalDate.setAttribute('required', 'required');
+            } else {
+                creditRenewalDateGroup.classList.add('hidden');
+                creditRenewalDate.removeAttribute('required');
+            }
+            
+            if (sub.hasMultipleCreditTypes) {
+                // Multiple credit types
+                hasMultipleTypesCheckbox.checked = true;
+                singleCreditForm.classList.add('hidden');
+                multiCreditForm.classList.remove('hidden');
+                
+                // Clear existing
+                document.getElementById('creditTypesContainer').innerHTML = '';
+                creditTypeCounter = 0;
+                
+                // Add each credit type
+                sub.creditTypes.forEach((ct, index) => {
+                    addCreditType();
+                    const group = document.getElementById(`credit-type-${creditTypeCounter - 1}`);
+                    const inputs = group.querySelectorAll('input');
+                    inputs[0].value = ct.name;
+                    inputs[1].value = ct.unit;
+                    inputs[2].value = ct.totalCredits;
+                    inputs[3].value = ct.currentBalance;
+                    if (ct.hasRollover) {
+                        inputs[4].checked = true;
+                        const rolloverSection = group.querySelector(`#rollover-section-${creditTypeCounter - 1}`);
+                        rolloverSection.classList.remove('hidden');
+                        inputs[5].value = ct.rolloverBalance || 0;
+                        inputs[6].value = ct.rolloverLimit || '';
+                    }
+                });
+            } else {
+                // Single credit type
+                hasMultipleTypesCheckbox.checked = false;
+                singleCreditForm.classList.remove('hidden');
+                multiCreditForm.classList.add('hidden');
+                
+                document.getElementById('totalCredits').value = sub.totalCredits;
+                document.getElementById('currentBalance').value = sub.currentBalance;
+                document.getElementById('unit').value = sub.unit;
+                
+                if (sub.hasRollover) {
+                    hasRolloverCheckbox.checked = true;
+                    rolloverSection.classList.remove('hidden');
+                    document.getElementById('rolloverBalance').value = sub.rolloverBalance || 0;
+                    document.getElementById('rolloverLimit').value = sub.rolloverLimit || '';
+                } else {
+                    hasRolloverCheckbox.checked = false;
+                    rolloverSection.classList.add('hidden');
+                }
+            }
+        }
+        
+        // Render subscriptions
+        function renderSubscriptions() {
+            if (subscriptions.length === 0) {
+                subscriptionsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No subscriptions yet</h3>
+                        <p>Click "Add New" above to start tracking your AI tool subscriptions</p>
+                    </div>
+                `;
+                return;
+            }
+            
+                const html = subscriptions.map(sub => {
+                const creditRenewalDate = getCreditRenewalDate(sub);
+                const creditDays = daysUntilRenewal(creditRenewalDate);
+                const billingDays = daysUntilRenewal(sub.renewalDate);
+                const hasSeparateRenewal = sub.creditRenewalFreq && sub.creditRenewalFreq !== 'same';
+                
+                const status = getStatus(sub);
+                const statusText = status === 'danger' ? 'Nearly Depleted' : 
+                                  status === 'warning' ? 'Underutilized' : 'Healthy';
+                
+                const monthlyCost = sub.renewalFreq === 'annual' ? sub.cost / 12 : sub.cost;
+                const hasUrl = sub.url && sub.url.trim() !== '';
+                
+                // Build credit sections
+                let creditSections = '';
+                let overallUsage = 0;
+                
+                if (sub.hasMultipleCreditTypes) {
+                    // Multiple credit types
+                    creditSections = sub.creditTypes.map((ct, index) => {
+                        const total = ct.hasRollover ? ct.totalCredits + (ct.rolloverBalance || 0) : ct.totalCredits;
+                        const usage = ((total - ct.currentBalance) / total) * 100;
+                        const ctStatus = usage >= 90 ? 'danger' : usage < 50 && creditDays <= 7 ? 'warning' : 'healthy';
+                        overallUsage += usage;
+                        
+                        const rolloverInfo = ct.hasRollover ? `
+                            <div style="font-size: 0.875rem; color: var(--text-dim); margin-top: 0.25rem;">
+                                Monthly: ${ct.totalCredits.toLocaleString()} + Rollover: ${(ct.rolloverBalance || 0).toLocaleString()}
+                                ${ct.rolloverLimit ? `(max ${ct.rolloverLimit.toLocaleString()})` : ''}
+                            </div>
+                        ` : '';
+                        
+                        return `
+                            <div class="credit-type-section">
+                                <div class="credit-type-name">${ct.name}</div>
+                                <div class="balance-section">
+                                    <div class="balance-display">
+                                        <span class="balance-current">${ct.currentBalance.toLocaleString()}</span>
+                                        <span class="balance-total">/ ${total.toLocaleString()} ${ct.unit}</span>
+                                    </div>
+                                    ${rolloverInfo}
+                                    <div class="progress-bar">
+                                        <div class="progress-fill ${ctStatus}" style="width: ${usage}%"></div>
+                                    </div>
+                                </div>
+                                <div class="quick-update" style="margin-top: 0.75rem;">
+                                    <div class="update-input">
+                                        <input type="number" 
+                                               id="update-${sub.id}-${index}" 
+                                               placeholder="Update balance" 
+                                               min="0" 
+                                               max="${total}">
+                                        <button class="update-btn" onclick="event.stopPropagation(); updateBalance(${sub.id}, ${index}, document.getElementById('update-${sub.id}-${index}').value)">
+                                            Update
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    overallUsage = overallUsage / sub.creditTypes.length;
+                } else {
+                    // Single credit type
+                    const total = sub.hasRollover ? sub.totalCredits + (sub.rolloverBalance || 0) : sub.totalCredits;
+                    const usage = ((total - sub.currentBalance) / total) * 100;
+                    overallUsage = usage;
+                    
+                    const rolloverInfo = sub.hasRollover ? `
+                        <div style="font-size: 0.875rem; color: var(--text-dim); margin-top: 0.25rem;">
+                            Monthly: ${sub.totalCredits.toLocaleString()} + Rollover: ${(sub.rolloverBalance || 0).toLocaleString()}
+                            ${sub.rolloverLimit ? `(max ${sub.rolloverLimit.toLocaleString()})` : ''}
+                        </div>
+                    ` : '';
+                    
+                    creditSections = `
+                        <div class="balance-section">
+                            <div class="balance-display">
+                                <span class="balance-current">${sub.currentBalance.toLocaleString()}</span>
+                                <span class="balance-total">/ ${total.toLocaleString()} ${sub.unit}</span>
+                            </div>
+                            ${rolloverInfo}
+                            <div class="progress-bar">
+                                <div class="progress-fill ${status}" style="width: ${usage}%"></div>
+                            </div>
+                        </div>
+                        <div class="quick-update" style="margin-top: 1rem;">
+                            <div class="update-input">
+                                <input type="number" 
+                                       id="update-${sub.id}" 
+                                       placeholder="Update balance" 
+                                       min="0" 
+                                       max="${total}">
+                                <button class="update-btn" onclick="event.stopPropagation(); updateBalance(${sub.id}, null, document.getElementById('update-${sub.id}').value)">
+                                    Update
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                const cardClick = hasUrl ? `onclick="window.open('${sub.url}', '_blank')"` : '';
+                const cardClass = hasUrl ? 'sub-card clickable' : 'sub-card';
+                
+                return `
+                    <div class="${cardClass}" ${cardClick}>
+                        <div class="sub-header">
+                            <div class="sub-title">
+                                <div class="sub-name">${sub.name}${hasUrl ? ' ↗' : ''}</div>
+                                <div class="sub-plan">${sub.plan} · $${monthlyCost.toFixed(2)}/mo</div>
+                            </div>
+                            <div class="sub-actions">
+                                <button class="icon-btn" onclick="event.stopPropagation(); editSubscription(${sub.id})">✎</button>
+                                <button class="icon-btn delete" onclick="event.stopPropagation(); deleteSubscription(${sub.id})">✕</button>
+                            </div>
+                        </div>
+                        
+                        ${creditSections}
+                        
+                        <div class="meta-grid" style="margin-top: 1.5rem;">
+                            <div class="meta-item">
+                                <div class="meta-label">Avg Usage</div>
+                                <div class="meta-value">${overallUsage.toFixed(1)}%</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Status</div>
+                                <div class="meta-value">
+                                    <span class="status-badge ${status}">${statusText}</span>
+                                </div>
+                            </div>
+                            ${hasSeparateRenewal ? `
+                                <div class="meta-item">
+                                    <div class="meta-label">Credits Reset</div>
+                                    <div class="meta-value">${creditDays} day${creditDays !== 1 ? 's' : ''}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Next Bill</div>
+                                    <div class="meta-value">${billingDays} day${billingDays !== 1 ? 's' : ''}</div>
+                                </div>
+                            ` : `
+                                <div class="meta-item">
+                                    <div class="meta-label">Days Left</div>
+                                    <div class="meta-value">${creditDays} day${creditDays !== 1 ? 's' : ''}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Renews</div>
+                                    <div class="meta-value">${new Date(sub.renewalDate).toLocaleDateString()}</div>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            subscriptionsContainer.innerHTML = `<div class="subscriptions-grid">${html}</div>`;
+        }
+        
+        // Initialize
+        renderSubscriptions();
+        renderStats();
+    </script>
+</body>
+</html>
